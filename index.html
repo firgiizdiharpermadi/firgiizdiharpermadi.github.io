@@ -199,11 +199,13 @@ function rollTo(u){if(I.stu.cur!==I.stu.act.Roll||!I.stu.cur){I.stu.mx.stopAllAc
 function buildMath(){const g=I.math=grp([68,0,0]);g.add(slab(12.6,7.6,'#fff4df'));
  g.add(cyl(1.15,1.3,.28,'#7a4a2a',[0,.14,-.5],32),cyl(.13,.24,3.9,'#a8683b',[0,2.2,-.5],20),ball(.26,'#ffc62b',[0,4.2,-.5],3));
  I.beam=grp([0,4.1,-.5],box(7.2,.2,.26,'#e8442c',null,null,.09),ball(.16,'#ffc62b',[-3.45,0,0],3),ball(.16,'#ffc62b',[3.45,0,0],3));g.add(I.beam);
- I.pans=[-1,1].map(k=>{const p=grp();for(let i=0;i<3;i++){const a=i*2.094+.5,t=new THREE.Vector3(Math.cos(a)*1.15,-2.35,Math.sin(a)*1.15),m=cyl(.018,.018,t.length(),'#7a4a2a',[t.x/2,t.y/2,t.z/2],6);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),t.clone().normalize());p.add(m)}p.add(cyl(1.42,1.15,.16,'#ffc62b',[0,-2.42,0],36));p.load=grp([0,-2.34,0]);p.add(p.load);g.add(p);return p});
+ I.pans=[-1,1].map(k=>{const p=grp();for(let i=0;i<3;i++){const a=i*2.094+.5,t=new THREE.Vector3(Math.cos(a)*1.36,-2.35,Math.sin(a)*1.36),m=cyl(.018,.018,t.length(),'#7a4a2a',[t.x/2,t.y/2,t.z/2],6);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),t.clone().normalize());p.add(m)}p.add(cyl(1.42,1.15,.16,'#ffc62b',[0,-2.42,0],36));p.load=grp([0,-2.34,0]);p.add(p.load);g.add(p);return p});
  I.kid=new Person('Female_Casual',{tint:{White:'#ffc62b',Orange:'#2b3350',Grey:'#e8442c'},skin:'#b57a50',p:[-5.2,0,1.9],ry:.5});I.kid2=new Person('Male_Casual_2',{tint:{LightBrown:'#e8442c',LightBlue:'#2b3350'},p:[5.2,0,1.9],ry:-.5});g.add(I.kid.g,I.kid2.g,prop('cactus_small_B',[5.4,0,-2.6],1.6),prop('book_set',[-5.2,0,-2.6],1.4,.3))}
 const xbox=()=>{const b=box(.6,.6,.6,'#2f66e0',null,null,.06);for(let i=0;i<4;i++){const w=word('x',.5,.5,'#fff',null,null,null,.95);w.rotation.y=i*Math.PI/2;w.position.set(Math.sin(i*Math.PI/2)*.303,0,Math.cos(i*Math.PI/2)*.303);b.add(w)}return b};
-function loadPan(p,n,u){const L=p.load;L.clear();const row=[];for(let i=0;i<n;i++){const b=xbox();b.position.set((i-(n-1)/2)*.66,.3,-.42);b.rotation.y=(i-1)*.06;L.add(b)}
- for(let i=0;i<u;i++){const k=i%5,l=(i/5)|0,b=box(.31,.31,.31,'#ff7a1f',[(k-2)*.36,.155+l*.32,.42],[0,(i%3-1)*.05,0],.035);L.add(b)}}
+// one row, in the order the equation reads: x boxes, then units in stacks of three columns. N and U are the problem's starting counts, so nothing shifts while boxes are taken away
+function loadPan(p,n,u,N=n,U=u){const L=p.load;L.clear();const C=U>3?3:1,wx=N*.66,wu=U?C*.35-.04:0,g=N&&U?.1:0,x0=-(wx+g+wu)/2;L.scale.setScalar(.92);
+ for(let i=0;i<n;i++){const b=xbox();b.position.set(x0+.33+i*.66,.3,.05);b.rotation.y=(i-1)*.05;L.add(b)}
+ for(let i=0;i<u;i++)L.add(box(.31,.31,.31,'#ff7a1f',[x0+wx+g+.155+(i%C)*.35,.155+((i/C)|0)*.32,.05],[0,(i%3-1)*.05,0],.035))}
 function tiltTo(a){I.beam.rotation.z=a;I.pans.forEach((p,i)=>{const k=i?1:-1;p.position.set(3.45*k*Math.cos(a),4.1+3.45*k*Math.sin(a),-.5)})}
 function buildFarm(){const g=I.farm=grp([102,0,0]);g.add(slab(20.4,12.4,'#7cc05a','#a8683b'));
  // volcano, palms
@@ -364,7 +366,7 @@ function bal(){const x=LV[lv].x,d=B[0]*x+B[1]-A[0]*x-A[1],ok=!d,one=(p,q)=>p[0]=
  $('eq').textContent=`${term(A)} ${ok?'=':d>0?'<':'>'} ${term(B)}`;const K=['Kiri','Left'][li()],R=['Kanan','Right'][li()],b=(k,t,off,c='')=>btn(`data-k="${k}"`,t,c,off?'disabled':'');
  $('ops').innerHTML=done?b('n',lv<2?['Soal berikutnya','Next problem'][li()]:['Ulangi dari awal','Start again'][li()],0,'k'):b('l1',K+' − 1',!A[1])+b('r1',R+' − 1',!B[1])+b('lx',K+' − x',!A[0])+b('rx',R+' − x',!B[0])+(dv?b('d',['Bagi ','Divide by '][li()]+Math.max(A[0],B[0]),0,'k'):'')+b('u',['Urungkan','Undo'][li()],!past.length);
  $('bsay').textContent=(done?[`x = ${x}. Setiap langkah dilakukan pada kedua sisi, jadi timbangan tetap seimbang.`,`x = ${x}. Every step was done to both sides, so the scale stayed balanced.`]:ok?(dv?['Seimbang. Sekarang bagi kedua sisi sama rata.','Balanced. Now divide both sides equally.']:['Seimbang. Apa yang bisa diambil dari kedua sisi?','Balanced. What can you take from both sides?']):['Miring. Lakukan hal yang sama pada sisi satunya, atau urungkan.','It tipped. Do the same to the other side, or undo.'])[li()];
- if(live){loadPan(I.pans[0],...A);loadPan(I.pans[1],...B);[I.kid,I.kid2].forEach(k=>k.play(done?'Wave':'Idle_Neutral',.25))}}
+ if(live){loadPan(I.pans[0],...A,...LV[lv].l);loadPan(I.pans[1],...B,...LV[lv].r);[I.kid,I.kid2].forEach(k=>k.play(done?'Wave':'Idle_Neutral',.25))}}
 $('ops').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(k=='n'){lv=(lv+1)%3;load()}else if(k=='u')[A,B]=past.pop();else{past.push([[...A],[...B]]);if(k=='d'){const n=Math.max(A[0],B[0]);A=A.map(v=>v/n);B=B.map(v=>v/n)}else(k[0]=='l'?A:B)[k[1]=='x'?0:1]--}bal();($('ops').querySelector(`[data-k="${k}"]:not(:disabled)`)||$('ops').querySelector('button:not(:disabled)')).focus({preventScroll:true})};
 
 // ---- villages
